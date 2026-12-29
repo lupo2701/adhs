@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Tauchgang Lerntimer</title>
+<meta name="claude:search" content="Ein Lerntimer auf Deutsch als Unterwasserwelt: Ein U-Boot taucht 5 bis 20 Minuten ab, wer die Seite verlässt, muss auftauchen. Mit Aufgaben in Mini-Schritten, Gedanken-Parkplatz, Kalender, Serie mit Jokertagen, Meerestieren zum Sammeln und kurzen Infokarten zu ADHS mit Wenn-dann-Plan. Focus timer, Pomodoro, study habit tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#06202f);--ink:light-dark(#06283d,#eaf8fb);--soft:light-dark(#46616f,#a5c4d0);--fill:light-dark(#dff4f5,#0e3548);--line:light-dark(#b5d9dd,#24536a);--coral:#ff6b57;--sun:#ffd23f;--deep:#06283d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Atkinson Hyperlegible",Verdana,sans-serif;overflow:hidden}
+h1,h2,.big{font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:600;line-height:1.08;margin:0}
+h2{font-size:32px}p{margin:0}
+button,input,select{font:inherit;color:inherit;min-height:46px;border-radius:14px;border:0}
+button{cursor:pointer;background:var(--fill);padding:8px 16px;font-weight:700}
+input,select{width:100%;background:var(--bg);border:2px solid var(--line);padding:8px 12px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.go{background:var(--coral);color:#2b0803;font-size:20px;min-height:58px;width:100%}
+.row{display:flex;gap:8px;align-items:center}.row>input{flex:1}
+.soft{color:var(--soft);font-size:15px}
+#app{height:100%;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+@media(min-width:900px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<style>
+#dive{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;color:#fff;background:linear-gradient(#ffe9a8 0,#ffc98a 11%,#35c3c9 11.2%,#1398b3 32%,#0a5c86 62%,#08355a)}
+#dark{position:absolute;inset:11.2% 0 0;background:linear-gradient(#04304d,#020d1c);opacity:0;transition:opacity 1s linear}
+#rays{position:absolute;inset:11.2% 0 30%;opacity:.16;background:linear-gradient(100deg,#0000 20%,#fff 21% 27%,#0000 34% 48%,#fff 49% 52%,#0000 60% 71%,#fff 72% 80%,#0000 88%);-webkit-mask:linear-gradient(#000,#0000);mask:linear-gradient(#000,#0000)}
+#floor{position:absolute;left:0;bottom:0;width:100%;height:46%}
+#waves{position:absolute;left:0;top:calc(11.2% - 11px);width:100%;height:14px}
+#zone{position:absolute;left:0;right:0;top:11.2%;bottom:var(--sheet,300px)}
+#sub{position:absolute;left:50%;top:0;width:clamp(130px,38vw,200px);margin-left:calc(-.5*clamp(130px,38vw,200px));transition:top 1s linear}
+#sub svg,.pet svg{display:block;width:100%;overflow:visible}
+#sub>div{animation:bob 4s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(8px) rotate(1.5deg)}}
+.pet{position:absolute;width:62px;animation:swim 9s ease-in-out infinite alternate}@keyframes swim{to{transform:translate(26px,-10px)}}
+#marks{position:absolute;inset:0 auto 0 14px;font-size:14px;font-weight:700}#marks span{position:absolute;white-space:nowrap;transform:translateY(-50%);opacity:.85}
+#top{position:relative;padding:14px 18px;display:flex;justify-content:space-between;align-items:start;color:#06283d}
+#top h1{font-size:24px}#serie{font-weight:700;font-size:15px}
+#clock{position:absolute;right:16px;top:calc(11.2% + 16px);text-align:right;text-shadow:0 2px 10px #03243a}#clock .big{font-size:clamp(46px,13vw,68px);font-variant-numeric:tabular-nums}
+#sheet{position:relative;margin:0 auto;width:100%;max-width:560px;padding:20px 18px 18px;background:var(--bg);color:var(--ink);border-radius:26px 26px 0 0}
+#sheet section{display:grid;gap:12px}#sheet h2{font-size:26px}
+#dur{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#dur button{padding:6px 2px;line-height:1.15}#dur small{display:block;font-weight:400;font-size:13px}
+#dur [aria-pressed=true]{background:var(--sun);color:var(--deep)}
+#tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tools button{padding:8px;font-size:15px}
+#prize{width:120px;margin:-70px auto 0}#prize svg{display:block;width:100%}
+body.busy nav{display:none}body.busy #sub{left:42%}
+</style>
+<main id="dive">
+  <div id="dark"></div><div id="rays"></div>
+  <svg id="waves" viewBox="0 0 400 14" preserveAspectRatio="none"><path fill="#35c3c9" d="M0 8Q25-2 50 8T100 8T150 8T200 8T250 8T300 8T350 8T400 8V14H0Z"/></svg>
+  <svg id="floor" viewBox="0 0 400 200" preserveAspectRatio="none"><path fill="#0a4a70" d="M0 70Q60 10 130 60T270 50T400 40V200H0Z"/><path fill="#073453" d="M0 110Q90 60 190 100T400 80V200H0Z"/></svg>
+  <div id="zone"><div id="marks"></div><div id="pets"></div>
+    <div id="sub"><div><svg viewBox="0 0 200 120" aria-hidden="true">
+      <path d="M96 34V8h20" fill="none" stroke="#b5382a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M72 44l6-20h42l8 20z" fill="#e0503f"/>
+      <path d="M18 50l-14-18v72l14-18z" fill="#b5382a"/>
+      <rect x="14" y="36" width="172" height="70" rx="35" fill="#ff6b57"/>
+      <path d="M14 74a35 32 0 0 0 35 32h102a35 32 0 0 0 35-32q-86 22-172 0z" fill="#d94b3a"/>
+      <path d="M44 44h104" stroke="#ffb3a6" stroke-width="6" stroke-linecap="round"/>
+      <g fill="#bdf3f2" stroke="#ffd23f" stroke-width="6"><circle cx="62" cy="70" r="13"/><circle cx="102" cy="70" r="13"/><circle cx="146" cy="68" r="19"/></g>
+      <circle cx="146" cy="70" r="9" fill="#06283d"/><circle cx="149" cy="67" r="3" fill="#fff"/>
+    </svg></div></div>
+  </div>
+  <div id="top"><h1>Tauchgang</h1><span id="serie"></span></div>
+  <div id="clock" hidden><div class="big" id="time" role="timer"></div><div id="depth"></div></div>
+  <div id="sheet">
+    <section id="s-idle">
+      <h2 id="hello">Bereit zum Abtauchen?</h2>
+      <label><span class="soft">Nur eine Sache. Welche?</span><select id="pick"></select></label>
+      <div id="dur" role="group" aria-label="Dauer"></div>
+      <button class="go" id="start">Abtauchen</button>
+      <p class="soft">Verlässt du die App länger als 10 Sekunden, musst du auftauchen.</p>
+    </section>
+    <section id="s-dive" hidden>
+      <h2 id="now"></h2><p id="planline" hidden></p>
+      <form id="f-note"><label class="soft" for="note">Etwas anderes im Kopf? Park es hier, für später.</label><div class="row"><input id="note" maxlength="160" autocomplete="off" placeholder="Zum Beispiel: Lena antworten"><button>Parken</button></div></form>
+      <p class="soft" id="msg" role="status"></p>
+      <div id="tools"><button id="snd" aria-pressed="false">Meeresrauschen an</button><button id="hide">Uhr verstecken</button></div>
+      <button id="quit">Auftauchen</button>
+    </section>
+    <section id="s-end" hidden>
+      <div id="prize"></div><h2 id="e-h"></h2><p id="e-p"></p>
+      <div id="e-n"></div>
+      <button class="go" id="e-go"></button><button id="e-x">Fertig für heute</button>
+    </section>
+    <section id="s-break" hidden>
+      <h2>Pause: <span id="b-t"></span></h2><p id="b-p"></p><p id="b-f"></p><p class="soft">In der Pause darfst du die App verlassen.</p>
+      <button class="go" id="b-go">Pause beenden</button>
+    </section>
+  </div>
+</main>
+
+<style>
+.pane{overflow-y:auto;padding:24px 18px 40px;display:grid;gap:20px;align-content:start}
+.pane>*{width:100%;max-width:620px;margin-inline:auto}
+nav{display:grid;grid-template-columns:repeat(5,auto);background:var(--deep);padding:6px 6px max(6px,env(safe-area-inset-bottom))}
+nav button{background:none;color:#cfe9ef;font-size:clamp(13px,3.8vw,15px);padding:6px 2px}nav [aria-current=page]{background:var(--sun);color:var(--deep)}
+.card{background:var(--fill);border-radius:20px;padding:14px;display:grid;gap:6px}
+.card .big{font-size:20px;flex:1;overflow-wrap:anywhere}
+.step{display:flex;gap:10px;align-items:center;min-height:44px}.step input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--coral)}.step span{flex:1;overflow-wrap:anywhere}.done span{text-decoration:line-through;color:var(--soft)}
+.x{background:none;padding:4px 10px;font-weight:400;color:var(--soft);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+#tasks,#notes{display:grid;gap:12px}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+#cal b{font-size:14px;color:var(--soft)}
+#cal button{aspect-ratio:1;min-height:0;padding:2px;border-radius:12px;font-size:14px;font-weight:400;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;border:2px solid transparent}
+#cal .ok{background:#1398b3;color:#fff;font-weight:700}#cal .try{border:2px dashed var(--coral)}#cal .today{border:3px solid var(--sun)}
+#cal svg{width:74%;flex:1;min-height:0}
+#nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#nums .big{font-size:40px}
+#zoo{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;text-align:center}
+#zoo div{border-radius:20px;padding:10px;background:linear-gradient(#1398b3,#0a5c86);color:#fff;font-size:15px;line-height:1.2}#zoo .no{background:var(--fill);color:var(--soft)}#zoo .no svg{filter:brightness(0);opacity:.2}#zoo svg{display:block;width:100%}
+#facts{display:grid;gap:10px}#facts details{background:var(--fill);border-radius:20px}
+#facts summary{cursor:pointer;list-style:none;padding:14px 16px;font:600 19px/1.2 Fredoka,"Trebuchet MS",sans-serif;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:54px}#facts summary::-webkit-details-marker{display:none}
+#facts summary::after{content:"+";font-size:26px;line-height:1}#facts [open] summary::after{content:"–"}
+#facts details>div{padding:0 16px 16px;display:grid;gap:10px}#facts .tip{background:var(--sun);color:var(--deep);border-radius:14px;padding:10px 12px}
+#p-info a{color:inherit;text-underline-offset:3px}#f-plan{gap:10px}#f-plan button{background:var(--coral);color:#2b0803}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--deep);color:#fff;border-radius:16px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;z-index:9;box-shadow:0 4px 0 #0004}#toast button{background:var(--sun);color:var(--deep)}
+@media(max-width:899px){body:not([data-tab=dive]) #dive,.pane:not(.on){display:none}}
+@media(min-width:900px){#dive{grid-row:1/3}nav{grid-column:2;grid-row:1;grid-template-columns:repeat(4,1fr)}nav [data-t=dive]{display:none}.pane{grid-column:2;grid-row:2}.pane:not(.on){display:none}body.busy .pane{visibility:hidden}}
+</style>
+<section class="pane" id="p-tasks">
+  <h2>Aufgaben</h2>
+  <form id="f-task" class="row"><input id="task" aria-label="Neue Aufgabe" maxlength="100" autocomplete="off" placeholder="Was steht an?"><button>Dazu</button></form>
+  <div id="tasks"></div>
+  <div><h2 style="font-size:24px;margin-bottom:10px">Geparkte Gedanken</h2><div id="notes"></div></div>
+</section>
+<section class="pane" id="p-cal">
+  <div class="row"><h2 id="month" style="flex:1"></h2><button id="prev" aria-label="Voriger Monat">‹</button><button id="next" aria-label="Nächster Monat">›</button></div>
+  <div id="cal"></div><div class="card" id="day"></div>
+  <div id="nums"></div>
+  <p class="soft">Ein geschaffter Tauchgang am Tag genügt. Zwei Pausentage pro Woche sind Joker: Deine Serie bleibt bestehen.</p>
+</section>
+<section class="pane" id="p-zoo"><h2 id="zooh"></h2><p>Jeder geschaffte Tauchgang bringt ein Tier mit. Die neuesten schwimmen bei deinem U-Boot.</p><div id="zoo"></div></section>
+<section class="pane" id="p-info">
+  <div><h2>So tickt dein Kopf</h2><p style="margin-top:8px">Kurz erklärt. Tippe an, was dich interessiert.</p></div>
+  <div id="facts"></div>
+  <form id="f-plan" class="card"><span class="big">Mein Wenn-dann-Plan</span>
+    <label for="wenn" class="soft">Wenn …</label><input id="wenn" maxlength="90" autocomplete="off" placeholder="ich zum Handy greifen will">
+    <label for="dann" class="soft">dann …</label><input id="dann" maxlength="90" autocomplete="off" placeholder="parke ich den Gedanken und mache weiter">
+    <button>Plan speichern</button><p class="soft" id="plan-ok" role="status">Dein Plan erscheint bei jedem Tauchgang.</p></form>
+  <p class="soft">Das hier ist Wissen, keine Diagnose. Fragen zu dir, zu Therapie oder Medikamenten klärst du am besten mit deiner Ärztin oder deinem Arzt.</p>
+</section>
+<nav aria-label="Bereiche"><button data-t="dive">Tauchen</button><button data-t="tasks">Aufgaben</button><button data-t="cal">Kalender</button><button data-t="zoo">Tiere</button><button data-t="info">Wissen</button></nav>
+</div>
+<div id="toast" role="status" hidden><span></span><button>Rückgängig</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem('tg-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('tg-'+k,JSON.stringify(v))}catch{}}};
+const GRACE=10000,uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+/* ---------- Tiere ---------- */
+const eye=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x+1}" cy="${y}" r="${r*.55}" fill="#06283d"/>`;
+const fish=(a,b,extra='')=>`<path d="M30 40L6 20v40z" fill="${b}"/><path d="M44 20q14-16 30 2z" fill="${b}"/><ellipse cx="56" cy="40" rx="34" ry="22" fill="${a}"/>${extra}${eye(74,35)}<path d="M80 47q-5 5-10 2" fill="none" stroke="#06283d" stroke-width="2.5" stroke-linecap="round"/>`;
+const legs=(c,y)=>[26,38,50,62,74].map((x,i)=>`<path d="M${x} ${y}q${i%2?9:-9} 12 0 24" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`).join('');
+const ANI=[
+['Clownfisch',fish('#ff8a3d','#e0641b','<path d="M42 21q9 19 0 38M62 18q8 22 0 43" fill="none" stroke="#fff" stroke-width="7"/>')],
+['Seestern','<path d="M50 6l12 23 26 4-19 18 5 26-24-13-24 13 5-26-19-18 26-4z" fill="#ffd23f" stroke="#ffd23f" stroke-width="8" stroke-linejoin="round"/>'+eye(43,40)+eye(57,40)],
+['Qualle',legs('#ff9fc0',44)+'<path d="M16 46a34 38 0 0 1 68 0q-8 7-17 0-8 7-17 0-9 7-17 0-9 7-17 0z" fill="#ff7aa8"/>'+eye(41,32)+eye(59,32)],
+['Krabbe','<path d="M24 46L10 28M76 46l14-18M28 58L14 70M72 58l14 12" stroke="#c93b2b" stroke-width="7" stroke-linecap="round"/><circle cx="11" cy="23" r="10" fill="#ff6b57"/><circle cx="89" cy="23" r="10" fill="#ff6b57"/><path d="M11 23l-3-13h8zM89 23l-3-13h8z" fill="#0a5c86"/><ellipse cx="50" cy="52" rx="30" ry="19" fill="#ff6b57"/>'+eye(41,42,6)+eye(59,42,6)],
+['Schildkröte','<ellipse cx="82" cy="40" rx="13" ry="10" fill="#8fd48a"/><path d="M34 50L18 70l26-10zM62 52l8 20 6-22zM18 44L6 50l14 4z" fill="#8fd48a"/><path d="M14 50a30 32 0 0 1 60 0z" fill="#2f8f5b"/><path d="M34 48l4-18h14l4 18z" fill="#5cb87a"/>'+eye(86,37,4)],
+['Kugelfisch',[...Array(12)].map((_,i)=>`<path d="M46 8l4-8 4 8z" fill="#c98a12" transform="rotate(${i*30} 50 40)"/>`).join('')+'<circle cx="50" cy="40" r="33" fill="#ffd23f"/><path d="M20 50a32 26 0 0 0 60 0z" fill="#fff3c4"/>'+eye(40,34,7)+eye(62,34,7)+'<circle cx="51" cy="49" r="4" fill="#06283d"/>'],
+['Oktopus',legs('#8c4fc0',50)+'<path d="M20 54V38a30 32 0 0 1 60 0v16z" fill="#a565da"/>'+eye(40,36,7)+eye(60,36,7)+'<path d="M44 49q6 5 12 0" fill="none" stroke="#06283d" stroke-width="2.5"/>'],
+['Seepferdchen','<path d="M56 10q-22 0-18 22 2 8 10 14 6 8-2 16-8 6-12-2" fill="none" stroke="#ff9f43" stroke-width="13" stroke-linecap="round"/><path d="M58 14l22 6" stroke="#ff9f43" stroke-width="8" stroke-linecap="round"/><path d="M36 30L20 26l8 18z" fill="#ffd23f"/>'+eye(56,12,4)],
+['Rochen','<path d="M50 60q4 14 24 16" fill="none" stroke="#3f7fa8" stroke-width="4"/><path d="M50 10Q66 26 96 34 70 44 50 64 30 44 4 34 34 26 50 10z" fill="#7cc4e8"/><path d="M50 64Q70 44 96 34 66 40 50 40z" fill="#5aa5cc"/>'+eye(43,26,4)+eye(57,26,4)],
+['Hai','<path d="M18 40L2 20l2 40zM48 24l8-20 14 22zM50 54l-6 18 20-16z" fill="#6f8b9c"/><path d="M12 40Q50 8 96 38 60 66 12 40z" fill="#8fabbb"/><path d="M18 43q40 8 76-3Q58 64 18 43z" fill="#fff"/>'+eye(76,32,4)],
+['Laternenfisch','<path d="M62 22Q70 0 88 10" fill="none" stroke="#c9b6ff" stroke-width="3"/><circle cx="89" cy="13" r="13" fill="#ffd23f" opacity=".35"/><circle cx="89" cy="13" r="6" fill="#ffd23f"/>'+fish('#6a56b8','#4c3b93')],
+['Blauwal','<path d="M22 44Q6 34 4 16q14 0 20 12 4-14 16-12-2 16-12 24z" fill="#2f78b8"/><path d="M16 40q20 34 56 28 24-4 24-26-2-18-28-18-26 0-34 16z" fill="#4c9bdc"/><path d="M34 60q32 4 61-12-4 17-23 20-22 3-38-8z" fill="#d8f0ff"/><path d="M70 20V10m0 0q-6-8-12-2m12 2q6-8 12-2" fill="none" stroke="#d8f0ff" stroke-width="4" stroke-linecap="round"/>'+eye(80,42,4)]
+];
+const pic=i=>`<svg viewBox="0 0 100 80" aria-hidden="true">${ANI[i%ANI.length][1]}</svg>`;
+
+/* ---------- Wissen: [Frage, Text, Tipp, Quelle, Link, Kurzfakt für die Pause] ---------- */
+const FACTS=[
+['Was ist ADHS überhaupt?','Bei ADHS fällt es schwerer, Aufmerksamkeit, Unruhe und spontane Impulse zu steuern. Das sieht bei jedem anders aus: Manche zappeln viel, andere sind eher still und verträumt. Dann sagt man oft ADS.','Vergleich dich nicht mit anderen. Beobachte, was bei dir schwierig ist und was gut klappt.','gesundheitsinformation.de (IQWiG)','https://epflicht.ulb.uni-bonn.de/download/pdf/762241','ADHS sieht bei jedem anders aus. Manche zappeln, andere träumen.'],
+['Bin ich selbst schuld?','Nein. ADHS kommt nicht von Faulheit und auch nicht einfach von falscher Erziehung. Ganz geklärt sind die Ursachen nicht, aber Vererbung spielt eine wichtige Rolle.','Statt „Ich bin zu faul“ sag dir: „Ich brauche einen anderen Weg.“','Bundesinstitut für Öffentliche Gesundheit','https://shop.bioeg.de/pdf/DL-20241230-1500.pdf','ADHS hat nichts mit Faulheit zu tun.'],
+['Bin ich der Einzige?','Bestimmt nicht. In Deutschland haben etwa 5 von 100 Kindern und Jugendlichen eine ADHS-Diagnose. In einer Klasse mit 25 Leuten wäre das im Schnitt ungefähr eine Person.','','Techniker Krankenkasse','https://www.tk.de/techniker/2096068','Etwa 5 von 100 Kindern und Jugendlichen in Deutschland haben eine ADHS-Diagnose.'],
+['Warum läuft mir die Zeit davon?','Studien zeigen: Kinder und Jugendliche mit ADHS schätzen Zeit im Schnitt ungenauer ein. „Nur noch kurz“ wird dann schnell eine Stunde.','Mach Zeit sichtbar. Genau dafür sinkt hier das U-Boot.','Zheng und andere, 2020, Auswertung von 27 Studien','https://hub.hku.hk/handle/10722/309307','Mit ADHS ist es oft schwerer, Zeit zu schätzen. Sichtbare Timer können helfen.'],
+['Ich will ja, aber ich fange nicht an','Zwischen Wollen und Tun klafft bei ADHS oft eine Lücke. Wenn-dann-Pläne können helfen, weil du die Entscheidung schon vorher triffst.','Schreib unten deinen eigenen Plan auf.','Hogrefe, Wirth, Reinelt, Gawrilow und Rauch','https://www.hogrefe.com/ch/thema/adhs-selbstkontrolle-trainieren-und-schulleistungen-verbessern','Wenn-dann-Pläne helfen, vom Wollen ins Tun zu kommen.'],
+['Hilft Bewegung beim Denken?','Ja, darauf deuten viele Studien hin. Regelmäßiger Sport kann bei ADHS das Planen und Steuern verbessern. Ein Wundermittel ist er nicht.','Such dir etwas, das Spaß macht. Und nutz die Pausen hier zum Bewegen.','Auswertung von 15 Studien, 2021','https://pmc.ncbi.nlm.nih.gov/articles/PMC8141166','Regelmäßige Bewegung kann beim Planen und Steuern helfen.'],
+['Bringt Rauschen beim Lernen etwas?','Vielleicht ein bisschen. Weißes und rosa Rauschen half Leuten mit ADHS in Tests leicht. Leute ohne ADHS wurden damit eher schlechter. Tiefes Rauschen, wie das Meer in dieser App, ist noch nicht richtig untersucht.','Probier es aus, aber leise. Stört es dich, lass es weg.','Nigg und andere, 2024','https://pubmed.ncbi.nlm.nih.gov/38428577/','Rauschen hilft manchen mit ADHS ein wenig, andere stört es. Probier es aus.'],
+['Was kann ich besonders gut?','Das ist bei jedem anders. Viele mit ADHS kennen den Hyperfokus: Etwas ist so spannend, dass alles andere verschwindet. Das kann beim Lernen helfen, wenn das Thema dich packt, und dich auch mal das Essen vergessen lassen.','Frag dich: Wobei vergesse ich alles um mich herum? Und was davon passt zu einem Schulfach?','Gesundheit.gv.at','https://www.gesundheit.gv.at/krankheiten/psyche/adhs.html','Hyperfokus heißt: Etwas ist so spannend, dass alles andere verschwindet.'],
+['Mit wem kann ich reden?','Mit jemandem, dem du vertraust: Eltern, eine Lehrkraft, die Schulsozialarbeit oder deine Ärztin. Wenn dir alles zu viel wird, erreichst du in Deutschland die Nummer gegen Kummer unter 116 111. Bist du in Gefahr, ruf 112 an.','Ein guter erster Satz: „Mir fällt gerade etwas schwer. Hast du kurz Zeit?“','Mehr für Jugendliche: adhs.info','https://www.adhs.info/uebersicht/','']
+];
+$('facts').innerHTML=FACTS.map(([q,t,tip,src,url])=>`<details name="f"><summary>${q}</summary><div><p>${t}</p>${tip?`<p class="tip">${tip}</p>`:''}<a class="soft" href="${url}">${src}</a></div></details>`).join('');
+
+/* ---------- Speicher: privat pro Person, sonst nur dieses Gerät ---------- */
+let docs=LS.get('docs',{}),pend=LS.get('pend',{}),col=null,chain=Promise.resolve();
+const keep=()=>{LS.set('docs',docs);LS.set('pend',pend)};
+function push(id){if(!col)return;chain=chain.then(async()=>{if(!(id in pend))return;const v=pend[id];try{v?await col.doc(id).set(v):await col.doc(id).delete();if(pend[id]===v){delete pend[id];keep()}}catch{}})}
+function put(id,v){if(v)docs[id]=v;else delete docs[id];pend[id]=v||null;keep();push(id);render()}
+const list=p=>Object.entries(docs).filter(([k])=>k.startsWith(p)).map(([id,v])=>({...v,id})).sort((a,b)=>a.at-b.at);
+async function connect(){
+  try{
+    const [db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);if(!db||!user)return;
+    const me=await user.id();if(!me)return;
+    const was=LS.get('who',null);if(was&&was!==me){docs={};pend={}}LS.set('who',me);keep();
+    col=db.collection('data/users/'+me);
+    col.onSnapshot(s=>{const o=s.metadata?.fromCache?{...docs}:{};s.docs.forEach(d=>o[d.id]=d.data());
+      for(const k in pend)pend[k]?o[k]=pend[k]:delete o[k];docs=o;keep();render()},()=>{});
+    Object.keys(pend).forEach(push);
+  }catch{}
+}
+
+/* ---------- Auswertung ---------- */
+const dives=()=>list('s-'),wins=()=>dives().filter(s=>s.ok);
+function streak(){
+  const ok=new Set(wins().map(s=>s.day));if(!ok.size)return 0;
+  const first=[...ok].sort()[0],miss={};let n=0;const d=new Date();d.setHours(12,0,0,0);
+  for(let today=true;iso(d)>=first;d.setDate(d.getDate()-1),today=false){
+    if(ok.has(iso(d))){n++;continue}
+    if(today)continue;
+    const m=new Date(d);m.setDate(m.getDate()-(m.getDay()+6)%7);const w=iso(m);
+    if((miss[w]=(miss[w]||0)+1)>2)break;
+  }return n}
+
+/* ---------- Anzeige ---------- */
+let planSeen='0',tab='dive',mode='idle',dur=LS.get('dur',10),view=new Date(),sel=iso(),live=LS.get('live',null),brk=0,hideClock=LS.get('hide',false);
+view.setDate(1);
+const DAYS='Mo Di Mi Do Fr Sa So'.split(' ');
+function render(){
+  const w=wins(),n=streak(),today=w.some(s=>s.day===iso());
+  $('serie').textContent=n?`${n} ${n===1?'Tag':'Tage'} in Serie`:'';
+  $('hello').textContent=today?'Heute geschafft. Noch eine Runde?':'Bereit zum Abtauchen?';
+  $('pets').innerHTML=w.map((_,i)=>i%12).filter((x,i,a)=>a.lastIndexOf(x)===i).slice(-5).map((x,i)=>`<div class="pet" style="left:${[70,14,76,8,40][i]}%;top:${[52,58,14,84,80][i]}%;animation-delay:-${i*2}s">${pic(x)}</div>`).join('');
+  // Auswahl
+  const T=list('t-'),old=$('pick').value||LS.get('pick','');
+  $('pick').innerHTML='<option value="">Einfach anfangen</option>'+T.flatMap(t=>{const open=(t.steps||[]).map((s,i)=>[s,i]).filter(([s])=>!s.ok);
+    return t.ok?[]:open.length?open.map(([s,i])=>`<option value="${esc(t.id)}|${i}">${esc(t.text)}: ${esc(s.text)}</option>`):[`<option value="${esc(t.id)}">${esc(t.text)}</option>`]}).join('');
+  $('pick').value=old;if($('pick').selectedIndex<0)$('pick').value='';
+  $('dur').innerHTML=[[5,'Mini'],[10,'Kurz'],[15,'Mittel'],[20,'Tief']].map(([m,t])=>`<button data-m="${m}" aria-pressed="${m===dur}">${m} min<small>${t}</small></button>`).join('');
+  // Aufgaben
+  const f=document.activeElement?.id,draft=Object.fromEntries([...document.querySelectorAll('.add input')].map(e=>[e.id,e.value]));
+  $('tasks').innerHTML=T.length?T.map(t=>`<div class="card"><div class="row"><label class="step ${t.ok?'done':''}" style="flex:1"><input type="checkbox" data-a="task" data-id="${esc(t.id)}" ${t.ok?'checked':''}><span class="big">${esc(t.text)}</span></label><button class="x" data-a="del" data-id="${esc(t.id)}">Löschen</button></div>
+  ${(t.steps||[]).map((s,i)=>`<label class="step ${s.ok?'done':''}"><input type="checkbox" data-a="step" data-id="${esc(t.id)}" data-i="${i}" ${s.ok?'checked':''}><span>${esc(s.text)}</span></label>`).join('')}
+  ${t.ok?'':`<form class="row add" data-id="${esc(t.id)}"><input id="a-${esc(t.id)}" aria-label="Mini-Schritt" maxlength="100" autocomplete="off" placeholder="Nächster Mini-Schritt"><button style="background:var(--bg)">Dazu</button></form>${(t.steps||[]).length?'':`<button data-a="split" data-id="${esc(t.id)}" style="background:var(--bg)">In 3 Mini-Schritte teilen</button>`}`}</div>`).join('')
+  :'<p>Noch nichts da. Schreib auf, was ansteht, oder tippe etwas an:</p><div class="chips">'+['Vokabeln lernen','Mathe-Hausaufgabe','Text lesen','Schultasche packen'].map(x=>`<button data-a="quick">${x}</button>`).join('')+'</div>';
+  for(const k in draft)if($(k))$(k).value=draft[k];if(f&&document.activeElement?.id!==f)$(f)?.focus();
+  const N=list('n-');$('notes').innerHTML=N.length?N.map(noteRow).join(''):'<p class="soft">Was dir beim Tauchen durch den Kopf geht, wartet hier auf dich.</p>';
+  const P=docs['w-plan'],pj=JSON.stringify(P||0);if(pj!==planSeen){planSeen=pj;$('wenn').value=P?.wenn||'';$('dann').value=P?.dann||''}
+  $('planline').hidden=!P;$('planline').textContent=P?`Wenn ${P.wenn}, dann ${P.dann}.`:'';
+  // Kalender
+  const y=view.getFullYear(),m=view.getMonth(),S=dives(),by={};let k=0;
+  S.forEach(s=>{const d=by[s.day]??={ok:0,all:[]};d.all.push(s);if(s.ok){d.ok++;d.pet=k++}});
+  $('month').textContent=view.toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+  $('cal').innerHTML=DAYS.map(d=>`<b>${d}</b>`).join('')+'<i></i>'.repeat((new Date(y,m,1).getDay()+6)%7)+[...Array(new Date(y,m+1,0).getDate())].map((_,i)=>{const d=iso(new Date(y,m,i+1)),b=by[d];
+    return `<button data-d="${d}" class="${b?.ok?'ok':b?'try':''} ${d===iso()?'today':''}" aria-label="${i+1}. ${b?.ok?'geschafft':b?'versucht':''}" aria-pressed="${d===sel}">${i+1}${b?.ok?pic(b.pet):''}</button>`}).join('');
+  const D=by[sel]?.all||[],sd=new Date(sel+'T12:00');
+  $('day').innerHTML=`<span class="big">${sd.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</span>`+(D.length?D.map(s=>`<p>${s.ok?'Geschafft':'Versucht'}: ${esc(s.done)} von ${esc(s.min)} Minuten${s.task?', '+esc(s.task):''}</p>`).join(''):'<p class="soft">Kein Tauchgang.</p>');
+  $('nums').innerHTML=[[n,'Tage in Serie'],[w.length,'geschaffte Tauchgänge'],[S.reduce((a,s)=>a+(+s.done||0),0),'Minuten gelernt']].map(([a,b])=>`<div><div class="big">${a}</div><span class="soft">${b}</span></div>`).join('');
+  // Tiere
+  $('zooh').textContent=`${Math.min(w.length,12)} von 12 Tieren entdeckt`;
+  $('zoo').innerHTML=ANI.map(([a],i)=>{const c=Math.floor((w.length-i+11)/12);return `<div class="${c>0?'':'no'}">${pic(i)}${c>0?a+(c>1?' × '+c:''):'Noch unentdeckt'}</div>`}).join('');
+  document.body.dataset.tab=tab;document.body.classList.toggle('busy',mode==='dive');
+  ['idle','dive','end','break'].forEach(x=>$('s-'+x).hidden=x!==mode);
+  const wide=matchMedia('(min-width:900px)').matches,t=wide&&tab==='dive'?'tasks':tab;
+  ['tasks','cal','zoo','info'].forEach(x=>$('p-'+x).classList.toggle('on',x===t));
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(mode!=='dive'){$('clock').hidden=true;$('marks').innerHTML='';$('sub').style.top='-34px';$('dark').style.opacity=0}
+}
+const noteRow=n=>`<div class="card row" style="display:flex"><span style="flex:1;overflow-wrap:anywhere">${esc(n.text)}</span><button class="x" data-a="totask" data-id="${esc(n.id)}">Wird Aufgabe</button><button class="x" data-a="del" data-id="${esc(n.id)}">Weg</button></div>`;
+const fit=new ResizeObserver(()=>$('dive').style.setProperty('--sheet',$('sheet').offsetHeight+'px'));fit.observe($('sheet'));
+let tt;function toast(msg,undo){$('toast').firstChild.textContent=msg;$('toast').hidden=false;$('toast').lastChild.onclick=()=>{undo();$('toast').hidden=true};clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
+
+/* ---------- Ton und Bildschirm ---------- */
+let ac,noise,lock;
+const audio=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}};
+function sea(on){
+  if(noise){noise.stop();noise=null}
+  if(on&&ac){const b=ac.createBuffer(1,ac.sampleRate*6,ac.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3}
+    for(let i=0,f=ac.sampleRate/2;i<f;i++)d[i]=d[i]*i/f+d[d.length-f+i|0]*(1-i/f);
+    noise=ac.createBufferSource();noise.buffer=b;noise.loop=true;noise.loopEnd=5.5;
+    const g=ac.createGain(),o=ac.createOscillator(),h=ac.createGain();g.gain.value=.4;o.frequency.value=.09;h.gain.value=.18;o.connect(h).connect(g.gain);noise.connect(g).connect(ac.destination);o.start();noise.onended=()=>o.stop();noise.start()}
+  $('snd').setAttribute('aria-pressed',!!noise);$('snd').textContent='Meeresrauschen '+(noise?'aus':'an')}
+function chime(up){try{navigator.vibrate?.(up?[120,80,200]:80)}catch{}if(!ac)return;(up?[523,659,784]:[392,330]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.17;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.6)})}
+async function awake(on){try{if(on)lock=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}return true}catch{return false}}
+
+/* ---------- Tauchgang ---------- */
+function start(min=dur){
+  audio();const o=$('pick').selectedOptions[0];
+  live={at:Date.now(),min,pick:$('pick').value,task:$('pick').value?o.textContent:'',beat:Date.now(),away:0};LS.set('live',live);under();
+}
+function under(){
+  mode='dive';tab='dive';render();
+  $('now').textContent=live.task||'Eine Sache. Nur jetzt.';$('msg').textContent='';$('quit').textContent='Auftauchen';
+  $('marks').innerHTML=[0,1,2,3,4].map(i=>`<span style="top:${8+i*21}%">${Math.round(live.min*10*i/4)} m</span>`).join('');
+  $('clock').hidden=false;clockView();
+  awake(true).then(ok=>{if(!ok&&mode==='dive')$('msg').textContent='Tipp: Schalte die automatische Bildschirmsperre aus. Geht der Bildschirm aus, zählt das als Verlassen.'});tick();
+}
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+function clockView(){$('time').hidden=hideClock;$('hide').textContent=hideClock?'Uhr zeigen':'Uhr verstecken'}
+function tick(){
+  if(mode==='dive'){
+    const now=Date.now();
+    if(live.away&&now-live.away>GRACE)return finish(false,live.away);
+    if(document.hidden)return;
+    const all=live.min*6e4,p=Math.min(1,(now-live.at)/all);
+    $('time').textContent=mmss(all-(now-live.at));$('depth').textContent=Math.round(live.min*10*p)+' m tief';
+    const z=$('zone').clientHeight,h=$('sub').offsetHeight;$('sub').style.top=Math.max(-34,-34+p*(z-h+24))+'px';$('dark').style.opacity=p*.8;
+    if(p>=1)return finish(true,now);
+    live.beat=now;LS.set('live',live);
+  }else if(mode==='break'){const r=brk-Date.now();$('b-t').textContent=mmss(r);if(r<=0){chime(true);home()}}
+}
+let last;
+function finish(ok,end,why){
+  const l=live;live=null;LS.set('live',null);sea(false);awake(false);mode='end';last=l;
+  const done=ok?l.min:Math.max(0,Math.min(l.min-1,Math.floor((end-l.at)/6e4))),n=wins().length;
+  put('s-'+uid(),{at:l.at,day:iso(new Date(l.at)),min:l.min,done,ok,task:l.task});chime(ok);
+  $('prize').innerHTML=ok?pic(n):'';$('prize').hidden=!ok;
+  $('e-h').textContent=ok?`Geschafft! ${ANI[n%12][0]} entdeckt.`:'Diesmal aufgetaucht.';
+  $('e-p').textContent=ok?`${l.min} Minuten drangeblieben. Der Tag steht im Kalender.`:(why||'Du warst länger als 10 Sekunden weg.')+(done?` Die ${done===1?'eine Minute zählt':done+' Minuten zählen'} trotzdem.`:' Passiert allen mal.');
+  const t=docs[l.pick?.split('|')[0]];
+  const N=list('n-').filter(x=>x.at>=l.at);
+  $('e-n').innerHTML=(ok&&t?'<button data-a="tick" style="width:100%">Aufgabe abhaken</button>':'')+(N.length?`<p class="soft" style="margin-top:8px">Geparkt: ${N.map(x=>esc(x.text)).join(', ')}</p>`:'');
+  $('e-go').textContent=ok?'5 Minuten Pause':'Neuer Versuch, nur 5 Minuten';last.ok=ok;
+}
+function home(){mode='idle';render()}
+const MOVES=['Steh auf und schüttle Arme und Beine aus.','Trink ein Glas Wasser und schau aus dem Fenster.','Mach 10 Kniebeugen oder tanz zu einem Lied.','Geh einmal durch die ganze Wohnung.','Streck dich so lang, wie du kannst.'];
+
+/* ---------- Bedienung ---------- */
+$('start').onclick=()=>start();
+$('dur').onclick=e=>{const b=e.target.closest('button');if(b){dur=+b.dataset.m;LS.set('dur',dur);render()}};
+$('pick').onchange=()=>LS.set('pick',$('pick').value);
+$('snd').onclick=()=>{audio();sea(!noise)};
+$('hide').onclick=()=>{hideClock=!hideClock;LS.set('hide',hideClock);clockView()};
+let sure=0;$('quit').onclick=()=>{if(Date.now()-sure<4000){sure=0;return finish(false,Date.now(),'Du hast selbst aufgehört, das ist okay.')}sure=Date.now();$('quit').textContent='Wirklich auftauchen? Nochmal tippen';setTimeout(()=>$('quit').textContent='Auftauchen',4000)};
+$('e-go').onclick=()=>{if(last.ok){mode='break';brk=Date.now()+3e5;$('b-p').textContent=MOVES[Math.random()*MOVES.length|0];$('b-f').textContent='Wusstest du? '+FACTS[wins().length%8][5];render();tick()}else{$('pick').value=last.pick||'';start(5)}};
+$('e-x').onclick=$('b-go').onclick=home;
+$('e-n').onclick=e=>{if(!e.target.dataset.a)return;const [id,i]=last.pick.split('|'),t=structuredClone(docs[id]);if(t){if(i!==undefined&&t.steps?.[i])t.steps[i].ok=true;else t.ok=true;put(id,t)}e.target.replaceWith(Object.assign(document.createElement('p'),{textContent:'Abgehakt.'}))};
+$('f-note').onsubmit=e=>{e.preventDefault();const v=$('note').value.trim();if(!v)return;$('note').value='';put('n-'+uid(),{at:Date.now(),text:v});$('msg').textContent='Geparkt. Zurück zur Sache.'};
+$('f-plan').onsubmit=e=>{e.preventDefault();const c=i=>$(i).value.trim().replace(/[.,…]+$/,''),wenn=c('wenn').replace(/^wenn\s+/i,''),dann=c('dann').replace(/^dann\s+/i,'');
+  if(!wenn&&!dann){put('w-plan',null);$('plan-ok').textContent='Plan gelöscht.';return}
+  if(!wenn||!dann){$('plan-ok').textContent='Füll beide Felder aus.';return}
+  put('w-plan',{at:Date.now(),wenn,dann});$('plan-ok').textContent='Gespeichert. Dein Plan erscheint bei jedem Tauchgang.'};
+const addTask=v=>put('t-'+uid(),{at:Date.now(),text:v,steps:[],ok:false});
+$('f-task').onsubmit=e=>{e.preventDefault();const v=$('task').value.trim();if(v){$('task').value='';addTask(v)}};
+$('p-tasks').addEventListener('submit',e=>{const id=e.target.dataset.id;if(!id)return;e.preventDefault();const i=e.target.querySelector('input'),v=i.value.trim();if(!v)return;i.value='';const t=structuredClone(docs[id]);(t.steps??=[]).push({text:v,ok:false});put(id,t)});
+$('p-tasks').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const {a,id,i}=b.dataset;if(a==='quick')return addTask(b.textContent);
+  const old=docs[id];if(!old)return;const t=structuredClone(old);
+  if(a==='del'){put(id,null);toast('Gelöscht.',()=>put(id,old))}
+  if(a==='totask'){put(id,null);addTask(old.text)}
+  if(a==='task'){t.ok=b.checked;put(id,t)}
+  if(a==='step'){t.steps[i].ok=b.checked;put(id,t)}
+  if(a==='split'){t.steps=['Material rauslegen','Nur den ersten Teil machen','Rest machen und kurz prüfen'].map(text=>({text,ok:false}));put(id,t)}
+});
+$('cal').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.d;render()}};
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};$('next').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;render()}};
+addEventListener('resize',()=>render());
+function leave(){if(mode==='dive'&&!live.away){live.away=Date.now();LS.set('live',live)}}
+function back(){if(mode!=='dive')return;tick();if(mode==='dive'&&live.away){live.away=0;LS.set('live',live);$('msg').textContent='Gerade noch rechtzeitig zurück. Weiter geht’s.';awake(true);tick()}}
+document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
+addEventListener('pagehide',leave);addEventListener('pageshow',back);
+setInterval(tick,500);
+
+/* ---------- Start ---------- */
+if(live){const gone=live.away||live.beat;if(Date.now()-gone>GRACE)finish(false,gone);else{live.away=0;under()}}else render();
+connect();
+}
+</script>
+</body>
+</html>
