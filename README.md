@@ -16,7 +16,7 @@
 
 ## Daten
 
-Außerhalb von Claude speichert die App alles nur im Browser des jeweiligen Geräts (localStorage). Als Claude-Artefakt nutzt sie zusätzlich dessen Datenbank. Die Schriften kommen von Google Fonts.
+Außerhalb von Claude speichert die App alles nur im Browser des jeweiligen Geräts (localStorage). Als Claude-Artefakt nutzt sie zusätzlich dessen Datenbank. Die Schriften liegen im Ordner `fonts` (Lizenztexte dort), es wird nichts von fremden Servern geladen.
 
 ## Hinweis
 
